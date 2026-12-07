@@ -2,6 +2,53 @@
 
 All notable changes to remote-job-engine. Dates are ISO.
 
+## v1.2.0 - 2026-12-07
+
+Coverage, not cleverness. The watchlist grew from 446 slugs to 1,365 and three providers joined
+the plugin layer. A full scan on 7 Dec returned 64,086 unique roles from 1,266 live boards in 163
+seconds, six boards short of the total.
+
+### Added
+
+- **Workday plugin.** 468 boards, the largest single source. A board is `tenant|wdN|site` because
+  Workday sites often carry underscores. The public CXS endpoint pages 20 roles at a time and
+  large tenants run to thousands, so the scanner reads two unfiltered pages plus one page per lane
+  keyword, four requests per tenant per day. Workday does not expose a posting date in that
+  response, so its rows arrive undated.
+- **Teamtailor plugin.** 61 boards, public JSON feed per tenant.
+- **Breezy plugin.** 32 boards, public JSON feed.
+- **Board mining.** `boards_mined.json` and `boards_reserve.json` feed `boards.json`. Most of the
+  new slugs were found by probing careers pages, not typed by hand.
+- **Stale board report.** `ats_scan.py` writes `ats_board_stats.json` and prints every board with
+  no role newer than 90 days, so the watchlist can be pruned on evidence.
+- **Retries at both levels.** `ats_scan.py` retries a failed board three times with backoff on
+  connection resets, timeouts, 429 and 503. `base.get()` retries 429 and 503 itself.
+
+### Changed
+
+- **boards.json** 446 to 1,365 slugs across eleven providers. Lever pruned from 61 to 47.
+- **Personio** now reads the `/search.json` feed first, with the older `/xml` feed as a fallback,
+  and keeps the full office list instead of one location string.
+- **ATS plugin registry** lists all eleven providers.
+
+### Numbers
+
+| Metric | v1.1.0 | v1.2.0 |
+|---|---|---|
+| ATS providers | 8 | 11 |
+| Boards watched | 446 | 1,365 |
+| Boards returning roles | not measured | 1,266 |
+| Roles per full scan | 14,108 | 64,086 |
+| Scan runtime, 16 workers | 24 s | 163 s |
+| Failed boards | not measured | 6 |
+
+### Upgrade notes
+
+- Workday and Personio slugs are tenant identifiers, not company names. Re-mining a tenant list is
+  cheaper than editing slugs one at a time.
+- The 163 second runtime assumes 16 workers and a working network. The retry policy adds up to
+  about six seconds per failing board.
+
 ## v1.1.0 — 2026-11-17
 
 The discovery layer is no longer a black box. v1.0 polled three ATS feeds through a borrowed

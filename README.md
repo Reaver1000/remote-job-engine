@@ -5,6 +5,11 @@ remote roles fast (free), scores each for fit **and automatability + pay**, rout
 **Stack** (automate & run several) vs **Premium** (one well-paid role, done manually), tailors a
 CV per posting, and applies — auto for Stack, review-first for Premium.
 
+## v1.2.0 — Wider board coverage
+
+Eleven provider plugins over 1,365 boards, a full scan that returns 64,086 roles in 163 seconds,
+and a watchlist that is mined rather than hand typed. Full detail in `CHANGELOG.md`.
+
 ## v1.1.0 — ATS plugin layer
 
 Eight provider plugins over 438 boards, a worldwide scan that returns roughly 14,000 roles in 24

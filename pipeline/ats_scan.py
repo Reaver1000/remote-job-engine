@@ -18,6 +18,8 @@ import re
 import time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import date, timedelta
+from pathlib import Path
 
 from ats.registry import PROVIDERS, get
 
@@ -42,13 +44,26 @@ def load_boards():
 
 def scan_one(provider, slug, limit):
     mod = get(provider)
-    try:
-        rows = mod.fetch(slug)
-    except Exception as exc:
-        return provider, slug, [], str(exc)[:120]
-    if limit and len(rows) > limit:
-        rows = rows[:limit]
-    return provider, slug, rows, ""
+    last = ""
+    for attempt in range(3):
+        try:
+            rows = mod.fetch(slug)
+            if limit and len(rows) > limit:
+                rows = rows[:limit]
+            return provider, slug, rows, ""
+        except Exception as exc:
+            last = str(exc)[:120]
+            transient = any(
+                t in last.lower()
+                for t in ("10054", "forcibly closed", "timed out", "timeout",
+                          "connection reset", "temporarily unavailable", "503",
+                          "429", "too many requests")
+            )
+            if transient and attempt < 2:
+                time.sleep(0.6 * (attempt + 1))
+                continue
+            return provider, slug, [], last
+    return provider, slug, [], last
 
 
 def write_md(rows, path):
@@ -117,6 +132,24 @@ def main():
         unique.append(r)
 
     write_md(unique, args.out)
+
+    stats = {}
+    for r in unique:
+        s = r["source"]
+        st = stats.setdefault(s, {"roles": 0, "newest": ""})
+        st["roles"] += 1
+        p = str(r.get("posted") or "")
+        if re.match(r"\d{4}-\d{2}-\d{2}", p) and p[:10] > st["newest"]:
+            st["newest"] = p[:10]
+    Path("ats_board_stats.json").write_text(
+        json.dumps(stats, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    cutoff = (date.today() - timedelta(days=90)).isoformat()
+    stale = sorted(s for s, st in stats.items() if st["newest"] and st["newest"] < cutoff)
+    if stale:
+        print(f"  {len(stale)} boards have no role newer than 90 days: {', '.join(stale)}")
+    print(f"  board stats written to ats_board_stats.json ({len(stats)} boards with roles)")
+
     elapsed = time.time() - started
 
     print(f"\n{len(unique)} unique roles from {len(boards)} boards in {elapsed:.0f}s")
@@ -125,6 +158,14 @@ def main():
         print(f"  {p:16} {n}")
     if failures:
         print(f"  {len(failures)} boards failed (404 or timeout)")
+        Path("ats_failures.json").write_text(
+            json.dumps(
+                [{"provider": p, "slug": s, "error": e} for p, s, e in failures],
+                indent=2,
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
 
 
 if __name__ == "__main__":

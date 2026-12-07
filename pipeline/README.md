@@ -25,7 +25,7 @@ python broad_rank.py --all
 
 | Step | Script | Source |
 |---|---|---|
-| 0 | `ats_scan.py` | 438 ATS boards across eight provider plugins |
+| 0 | `ats_scan.py` | 1,365 ATS boards across eleven provider plugins |
 | 1 | `job_sweep.py` | Aggregators and ATS feeds, wide pull then eliminate |
 | 2 | `linkedin_sweep.py` | LinkedIn guest API, 50+ query terms, remote filter, 7 day window |
 | 3 | `indeed_sweep.py` | Indeed |
@@ -85,15 +85,18 @@ a normalised job dict, so adding a provider is a single file plus an entry in th
 | SmartRecruiters | `api.smartrecruiters.com/v1/companies/{slug}/postings` | public |
 | Recruitee | `{slug}.recruitee.com/api/offers/` | public |
 | BambooHR | `{slug}.bamboohr.com/careers/list` | public |
-| Personio | `{slug}.jobs.personio.de/xml` | public XML feed |
+| Personio | `{slug}.jobs.personio.com/search.json` | public, XML feed as fallback |
+| Workday | `{tenant}.{wdN}.myworkdayjobs.com/wday/cxs/{tenant}/{site}/jobs` | public POST, slug is `tenant\|wdN\|site`, no posting date |
+| Teamtailor | `{slug}.teamtailor.com/jobs.json` | public |
+| Breezy | `{slug}.breezy.hr/json` | public |
 
-`boards.json` holds one slug list per provider. The current seed is 438 boards, taken from the
-curated lists already in `job_sweep.py` plus a few probed Workable, Recruitee, BambooHR and
-Personio accounts. A dead slug fails quietly, so pruning is optional.
+`boards.json` holds one slug list per provider. The current seed is 1,365 boards, most of them
+found by mining careers pages rather than typed by hand. A dead slug fails quietly, so pruning is
+optional; the 90 day stale report in `ats_scan.py` shows which ones to drop.
 
-A full run of 438 boards takes about 25 seconds with 16 workers and returns roughly 14,000 roles.
-That is the reason the local OpenPostings dependency was retired: same idea, more control, and
-the scan is worldwide by design rather than filtered to one market.
+A full run of 1,365 boards takes about 163 seconds with 16 workers and returns roughly 64,000
+roles. That is the reason the local OpenPostings dependency was retired: same idea, more control,
+and the scan is worldwide by design rather than filtered to one market.
 
 ## A note on remote filters
 Job board remote filters overstate remote work. On a single day, roles flagged remote on

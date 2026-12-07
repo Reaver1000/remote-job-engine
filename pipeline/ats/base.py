@@ -12,23 +12,31 @@ A job dict has these keys:
 """
 
 import html
+import json
 import re
+import time
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0"
 TIMEOUT = 25
+RETRY_CODES = (429, 503)
 
 
-def get(url, timeout=TIMEOUT):
+def get(url, timeout=None, retries=2):
     req = Request(url, headers={"User-Agent": UA, "Accept": "application/json, text/xml, */*"})
-    with urlopen(req, timeout=timeout) as resp:
-        return resp.read().decode("utf-8", "replace")
+    for attempt in range(retries + 1):
+        try:
+            with urlopen(req, timeout=timeout or TIMEOUT) as resp:
+                return resp.read().decode("utf-8", "replace")
+        except HTTPError as exc:
+            if exc.code in RETRY_CODES and attempt < retries:
+                time.sleep(2.0 * (attempt + 1))
+                continue
+            raise
 
 
-import json
-
-
-def get_json(url, timeout=TIMEOUT):
+def get_json(url, timeout=None):
     return json.loads(get(url, timeout))
 
 
