@@ -64,6 +64,15 @@ set of real openings (as of 2026-06-25).
 
 ---
 
+## Licence
+
+MIT, see `LICENSE`. Use it, fork it, sell what you build with it.
+
+One exception: `profile/` holds personal CV and search config, and the content in
+`SHORTLIST.md` is picked job adverts rather than code. Swap in your own before you run it.
+
+---
+
 ## Author
 
 **David Buchan** — Junior AI Engineer & Data Analyst
