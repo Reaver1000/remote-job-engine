@@ -2,6 +2,19 @@
 
 All notable changes to remote-job-engine. Dates are ISO.
 
+## Unreleased
+
+### Added
+
+- **Company discovery.** `pipeline/discover.py` reads public funding RSS feeds and SEC EDGAR
+  S-1 and 424B4 filings, extracts the company, generates ATS slug candidates and probes
+  Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee, BambooHR and Personio. A board
+  is added only when it returns live jobs and at least one role is remote or in the UK, Germany
+  or the wider EU/EMEA. The per-company ledger is `discovered.json`, gitignored, with 30, 7 and
+  1 day re-probe windows for hits, misses and errors.
+- **Six boards from discovery.** Ashby 280 to 284, Greenhouse 215 to 216, Workable 86 to 87.
+  The watchlist is 1,371 boards.
+
 ## v1.2.0 - 2026-12-07
 
 Coverage, not cleverness. The watchlist grew from 446 slugs to 1,365 and three providers joined

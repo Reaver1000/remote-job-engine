@@ -18,7 +18,8 @@ seconds, and a 14 step daily runner. The local OpenPostings dependency is retire
 
 ## Parts
 - **pipeline/** — the daily sweep engine: 14 scheduled steps across job boards, aggregators and
-  ATS feeds, plus the ATS plugin layer. See `pipeline/README.md`.
+  ATS feeds, plus the ATS plugin layer and a discovery step that grows the watchlist from
+  funding and IPO news. See `pipeline/README.md`.
 - **skill/** — the discovery engine + prompts (the `remote-job-hunt` Claude skill). The poller
   (`skill/scripts/poll_jobs.py`) polls company ATS feeds (Greenhouse/Lever/Ashby) and aggregator
   APIs, dedupes, and writes `skill/state/new_matches.csv`. Zero LLM tokens.

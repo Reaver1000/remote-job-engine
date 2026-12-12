@@ -1,6 +1,6 @@
 # Daily pipeline
 
-The sweep engine behind the dashboard. Nineteen scripts, fourteen scheduled steps, run by
+The sweep engine behind the dashboard. Twenty scripts, fourteen scheduled steps, run by
 `daily.py`. Everything here is source code only. Runtime state, ledgers and CVs are gitignored.
 
 ## Run
@@ -43,7 +43,28 @@ python broad_rank.py --all
 
 Additional lanes: `fresh24.py` for a 24 hour recency pass, `uk_linkedin_scan.py` for the UK
 remote lane, `uk_remote_scan.py` for UK and Ireland roles verified against employer ATS data,
-and `status.py` for a pipeline summary.
+`status.py` for a pipeline summary, and `discover.py` for watchlist growth.
+
+## Discovery
+
+`discover.py` grows `boards.json` from public funding and IPO signals instead of hand typing
+slugs:
+
+```bash
+python discover.py                 # last 7 days, 25 funding headlines
+python discover.py --limit 10      # smaller run
+python discover.py --since-days 14
+python discover.py --dry-run       # probe and print, write nothing
+```
+
+It reads public RSS funding feeds plus SEC EDGAR filings, extracts the company, generates ATS
+slug candidates, and probes Greenhouse, Lever, Ashby, Workable, SmartRecruiters, Recruitee,
+BambooHR and Personio. A board is only added when it returns live jobs and at least one role is
+remote or in the UK, Germany or the wider EU/EMEA. EDGAR covers S-1 registrations and 424B4
+final prospectuses, the companies most likely to be hiring as they scale.
+
+The discovery ledger is `discovered.json`, which is gitignored. A company is re-probed after 30
+days on a board hit, 7 days after no board was found, and 1 day after an error.
 
 ## Elimination, not keyword guessing
 

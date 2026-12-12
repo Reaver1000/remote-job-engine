@@ -33,6 +33,7 @@ app/{j*
 pipeline/applied.json
 pipeline/rejected.json
 pipeline/closed_roles.json
+pipeline/discovered.json
 pipeline/logs/
 pipeline/applications/
 pipeline/*_jobs.md
